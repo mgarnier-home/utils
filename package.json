@@ -1,0 +1,19 @@
+{
+  "name": "@mgarnier11/utils",
+  "version": "1.0.0",
+  "description": "My personnal JS utils",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mgarnier11/utils.git"
+  },
+  "author": "mgarnier11",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/mgarnier11/utils/issues"
+  },
+  "homepage": "https://github.com/mgarnier11/utils#readme"
+}
