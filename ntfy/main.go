@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mgarnier11/utils/common"
+	"github.com/mgarnier-home/utils/common"
 )
 
 func SendNotification(title, message, tags string) error {

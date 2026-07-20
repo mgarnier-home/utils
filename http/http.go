@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/mgarnier11/utils/logger"
+	"github.com/mgarnier-home/utils/logger"
 	"gopkg.in/yaml.v3"
 )
 

@@ -11,7 +11,7 @@ import (
 
 	"github.com/charmbracelet/lipgloss"
 	"github.com/fatih/color"
-	"github.com/mgarnier11/utils/logger"
+	"github.com/mgarnier-home/utils/logger"
 )
 
 var Logger = logger.NewLogger("[OS]", "%-10s ", lipgloss.NewStyle().Foreground(lipgloss.Color("#FFFFFF")), nil)

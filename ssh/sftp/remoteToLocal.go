@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/mgarnier11/utils/common"
+	"github.com/mgarnier-home/utils/common"
 	"github.com/pkg/sftp"
 	"golang.org/x/crypto/ssh"
 )

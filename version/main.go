@@ -8,7 +8,7 @@ import (
 
 	"github.com/gorilla/mux"
 
-	"github.com/mgarnier11/utils/common"
+	"github.com/mgarnier-home/utils/common"
 )
 
 func SetupVersionRoute(router *mux.Router) {

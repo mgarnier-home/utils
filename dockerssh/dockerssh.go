@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	sshutils "github.com/mgarnier11/utils/ssh"
+	sshutils "github.com/mgarnier-home/utils/ssh"
 
 	"github.com/moby/moby/client"
 	"golang.org/x/crypto/ssh"

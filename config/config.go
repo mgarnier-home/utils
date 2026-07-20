@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/mgarnier11/utils/common"
+	"github.com/mgarnier-home/utils/common"
 )
 
 func GetConfig[ConfigType any](cfg *ConfigType) []error {

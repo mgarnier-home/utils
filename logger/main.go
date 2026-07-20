@@ -6,7 +6,7 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/log"
 
-	"github.com/mgarnier11/utils/common"
+	"github.com/mgarnier-home/utils/common"
 )
 
 const VerboseLevel log.Level = log.DebugLevel - 1
