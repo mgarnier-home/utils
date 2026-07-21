@@ -2,28 +2,17 @@ package version
 
 import (
 	"net/http"
-	"os"
 	"regexp"
 	"strconv"
 
 	"github.com/gorilla/mux"
 
-	"github.com/mgarnier-home/utils/common"
+	"github.com/mgarnier-home/utils/buildinfo"
 )
 
 func SetupVersionRoute(router *mux.Router) {
-
 	router.HandleFunc("/version", func(w http.ResponseWriter, r *http.Request) {
-		// TODO : use the golang function to load file at build time
-		versionFilePath := common.GetEnv("VERSION_FILE_PATH", "./version.txt")
-
-		version, err := os.ReadFile(versionFilePath)
-
-		if err != nil {
-			http.Error(w, "Version not found", http.StatusNotFound)
-		} else {
-			w.Write([]byte(version))
-		}
+		w.Write([]byte(buildinfo.Version))
 	})
 }
 
