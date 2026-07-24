@@ -35,8 +35,9 @@ func ExecOsCommandOutput(osCommand *OsCommand) (string, error) {
 	output, err := cmd.CombinedOutput()
 
 	if err != nil {
-		fmt.Printf("Error : %v\n", err)
-		return "", fmt.Errorf("error executing command \"%s %s\": %w", osCommand.OsCommand, strings.Join(osCommand.OsCommandArgs, " "), err)
+		out := strings.TrimSpace(string(output))
+
+		return "", fmt.Errorf("error executing command \"%s %s\": %w\noutput: %s", osCommand.OsCommand, strings.Join(osCommand.OsCommandArgs, " "), err, out)
 	}
 
 	return string(output), nil
