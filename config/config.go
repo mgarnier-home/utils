@@ -34,7 +34,11 @@ func GetConfig[ConfigType any](cfg *ConfigType) []error {
 		switch field.Type.Kind() {
 		case reflect.Int:
 			// Quand le type est int, on convertit la valeur par défaut en int avant de l'utiliser
-			defaultInt, err := strconv.Atoi(defaultValue)
+			// Sans default-value (typiquement un champ requis), la valeur par défaut est 0.
+			defaultInt := 0
+			if defaultValue != "" {
+				defaultInt, err = strconv.Atoi(defaultValue)
+			}
 			if err != nil {
 				configErrors = append(configErrors, fmt.Errorf("Invalid default value for field %s: %v", field.Name, err))
 				continue
