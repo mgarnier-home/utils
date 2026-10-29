@@ -3,6 +3,7 @@ package common
 import (
 	"encoding/hex"
 	"testing"
+	"time"
 )
 
 func TestGenerateRandomString(t *testing.T) {
@@ -23,5 +24,11 @@ func TestGenerateRandomString(t *testing.T) {
 	b, _ := GenerateRandomString(20)
 	if a == b {
 		t.Error("deux appels ont donné la même chaîne")
+	}
+}
+
+func TestGetDateOfDay(t *testing.T) {
+	if got, want := GetDateOfDay(), time.Now().Format("2006-01-02"); got != want {
+		t.Errorf("GetDateOfDay() = %q, attendu %q", got, want)
 	}
 }

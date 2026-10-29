@@ -186,7 +186,8 @@ func GetDirSize(path string) (int64, error) {
 }
 
 func GetDateOfDay() string {
-	return fmt.Sprintf("%d-%02d-%02d", time.Now().Year(), time.Now().Month(), time.Now().Day())
+	// Un seul time.Now() : trois appels pouvaient mêler deux jours autour de minuit.
+	return time.Now().Format("2006-01-02")
 }
 
 func RunPeriodic(ctx context.Context, interval time.Duration, fn func()) {
