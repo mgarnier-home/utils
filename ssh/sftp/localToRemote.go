@@ -33,7 +33,9 @@ func copyDirectoryToRemote(localDir, remoteDir string, sftpClient *sftp.Client, 
 	}
 	copiedSize := int64(0)
 
-	progressFunc(0, 0.0, totalSize)
+	if progressFunc != nil {
+		progressFunc(0, 0.0, totalSize)
+	}
 
 	fileProgress := func(n int, copiedFileSize, totalFileSize int64) {
 		copiedSize += int64(n)

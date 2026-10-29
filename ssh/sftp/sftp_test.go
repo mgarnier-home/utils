@@ -173,3 +173,21 @@ func TestRemoteToLocalProgressCopiesDirectory(t *testing.T) {
 
 	checkTree(t, local, testFiles)
 }
+
+// Sans fonction de progression, la copie doit fonctionner au lieu de paniquer.
+func TestCopiesWithoutProgress(t *testing.T) {
+	client := newTestSSHClient(t)
+	local, remote := t.TempDir(), filepath.Join(t.TempDir(), "dest")
+	writeTree(t, local, testFiles)
+
+	if err := LocalToRemote(client, local, remote); err != nil {
+		t.Fatalf("LocalToRemote: %v", err)
+	}
+	checkTree(t, remote, testFiles)
+
+	back := filepath.Join(t.TempDir(), "back")
+	if err := RemoteToLocalProgress(client, remote, back, nil); err != nil {
+		t.Fatalf("RemoteToLocalProgress: %v", err)
+	}
+	checkTree(t, back, testFiles)
+}
