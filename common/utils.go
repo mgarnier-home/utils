@@ -33,13 +33,14 @@ func GenerateRandomData(size int) ([]byte, error) {
 }
 
 func GenerateRandomString(size int) (string, error) {
-	data, err := GenerateRandomData(size / 2)
+	// Deux caractères hexadécimaux par octet : on arrondit au-dessus puis on coupe pour les tailles impaires.
+	data, err := GenerateRandomData((size + 1) / 2)
 
 	if err != nil {
 		return "", err
 	}
 
-	return hex.EncodeToString(data), nil
+	return hex.EncodeToString(data)[:size], nil
 }
 
 type CustomWriter struct {
