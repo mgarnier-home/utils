@@ -191,3 +191,14 @@ func TestCopiesWithoutProgress(t *testing.T) {
 	}
 	checkTree(t, back, testFiles)
 }
+
+func TestRemoteToLocal(t *testing.T) {
+	client := newTestSSHClient(t)
+	remote, local := t.TempDir(), filepath.Join(t.TempDir(), "dest")
+	writeTree(t, remote, testFiles)
+
+	if err := RemoteToLocal(client, local, remote); err != nil {
+		t.Fatalf("RemoteToLocal: %v", err)
+	}
+	checkTree(t, local, testFiles)
+}

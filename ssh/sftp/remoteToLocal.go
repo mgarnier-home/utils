@@ -62,7 +62,7 @@ func RemoteToLocalProgress(sshClient *ssh.Client, remoteDirPath, localDirPath st
 }
 
 func RemoteToLocal(sshClient *ssh.Client, localDirPath, remoteDirPath string) error {
-	return RemoteToLocalProgress(sshClient, localDirPath, remoteDirPath, nil)
+	return RemoteToLocalProgress(sshClient, remoteDirPath, localDirPath, nil)
 }
 
 func copyDirectoryToLocal(localDir, remoteDir string, sftpClient *sftp.Client, progressFunc func(int64, float64, int64)) error {
