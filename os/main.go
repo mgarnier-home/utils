@@ -55,12 +55,19 @@ func ExecOsCommand(osCommand *OsCommand, commandLog string) error {
 	stdout, _ := cmd.StdoutPipe()
 	stderr, _ := cmd.StderrPipe()
 
-	go printExecCommandInfo(commandLog, stdout)
-	go printExecCommandInfo(commandLog, stderr)
+	var wg sync.WaitGroup
+	wg.Add(2)
+	go func() { defer wg.Done(); printExecCommandInfo(commandLog, stdout) }()
+	go func() { defer wg.Done(); printExecCommandInfo(commandLog, stderr) }()
 
-	err := cmd.Run()
+	if err := cmd.Start(); err != nil {
+		return err
+	}
 
-	return err
+	// Wait ferme les tubes : il faut d'abord les lire jusqu'au bout, sinon la fin de la sortie est perdue.
+	wg.Wait()
+
+	return cmd.Wait()
 }
 
 func printExecCommandInfo(command string, std io.ReadCloser) {
@@ -120,11 +127,12 @@ func ExecOsCommandStream(osCommand *OsCommand, writer io.Writer, prefix string) 
 		return fmt.Errorf("error starting command \"%s %s\": %w", osCommand.OsCommand, strings.Join(osCommand.OsCommandArgs, " "), err)
 	}
 
+	// Wait ferme les tubes : il faut d'abord les lire jusqu'au bout, sinon la fin de la sortie est perdue.
+	wg.Wait()
+
 	if err := cmd.Wait(); err != nil {
 		return fmt.Errorf("error waiting for command \"%s %s\" to finish: %w", osCommand.OsCommand, strings.Join(osCommand.OsCommandArgs, " "), err)
 	}
-
-	wg.Wait()
 
 	return nil
 }
