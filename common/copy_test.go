@@ -1,6 +1,7 @@
 package common
 
 import (
+	"bytes"
 	"errors"
 	"os"
 	"path/filepath"
@@ -46,6 +47,31 @@ func writeSource(t *testing.T, size int) (string, []byte) {
 
 func openFile(s string) (ReadWriterAt, error)   { return os.Open(s) }
 func createFile(s string) (ReadWriterAt, error) { return os.Create(s) }
+
+func TestParallelCopyFile(t *testing.T) {
+	// Taille non multiple du nombre de morceaux ni du tampon, pour couvrir le dernier morceau partiel.
+	src, data := writeSource(t, 1<<20+12345)
+	dst := filepath.Join(t.TempDir(), "dst")
+
+	var lastTotal, lastSize int64
+	err := ParallelCopyFile(src, dst, openFile, createFile, func(_ int, total, size int64) {
+		lastTotal, lastSize = total, size
+	})
+	if err != nil {
+		t.Fatalf("ParallelCopyFile: %v", err)
+	}
+
+	got, err := os.ReadFile(dst)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(got, data) {
+		t.Fatal("la copie diffère de la source")
+	}
+	if lastTotal != int64(len(data)) || lastSize != int64(len(data)) {
+		t.Errorf("progression finale %d/%d, attendu %d/%d", lastTotal, lastSize, len(data), len(data))
+	}
+}
 
 func TestParallelCopyFileWriteError(t *testing.T) {
 	src, _ := writeSource(t, 100_000)

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"sync"
 
 	"golang.org/x/sync/errgroup"
 )
@@ -98,7 +99,11 @@ func ParallelCopyFile(
 
 	totalSize := fileInfo.Size()
 	copiedSize := int64(0)
+	// Les morceaux appellent la progression en parallèle : le verrou protège le compteur et le rappel.
+	var mu sync.Mutex
 	fileProgress := func(n int) {
+		mu.Lock()
+		defer mu.Unlock()
 		copiedSize += int64(n)
 
 		if progressFunc != nil {
