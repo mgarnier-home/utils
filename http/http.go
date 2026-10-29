@@ -1,6 +1,7 @@
 package http
 
 import (
+	"crypto/subtle"
 	"crypto/tls"
 	"fmt"
 	"net/http"
@@ -41,7 +42,8 @@ func CheckApiTokenMiddleware(authorizedToken string, header string) func(next ht
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			apiToken := r.Header.Get(header)
 
-			if apiToken != authorizedToken {
+			// Jeton non configuré : refus. Comparaison en temps constant pour ne pas révéler le jeton.
+			if authorizedToken == "" || subtle.ConstantTimeCompare([]byte(apiToken), []byte(authorizedToken)) != 1 {
 				http.Error(w, "Unauthorized", http.StatusUnauthorized)
 				return
 			} else {
