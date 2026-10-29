@@ -12,7 +12,8 @@ import (
 const VerboseLevel log.Level = log.DebugLevel - 1
 const verboseLevelString = "verbose"
 
-var appLogger *Logger
+// Logger par défaut : les fonctions du paquet fonctionnent même sans InitAppLogger.
+var appLogger = &Logger{style: lipgloss.NewStyle().Foreground(lipgloss.Color("#FFFFFF"))}
 
 func InitAppLogger(appName string) *Logger {
 	styles := log.DefaultStyles()
