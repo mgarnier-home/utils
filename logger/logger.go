@@ -16,23 +16,23 @@ type Logger struct {
 }
 
 func (logger *Logger) Debug(msg string) {
-	logger.logf(log.DebugLevel, msg)
+	logger.log(log.DebugLevel, msg)
 }
 
 func (logger *Logger) Info(msg string) {
-	logger.logf(log.InfoLevel, msg)
+	logger.log(log.InfoLevel, msg)
 }
 
 func (logger *Logger) Warn(msg string) {
-	logger.logf(log.WarnLevel, msg)
+	logger.log(log.WarnLevel, msg)
 }
 
 func (logger *Logger) Error(msg string) {
-	logger.logf(log.ErrorLevel, msg)
+	logger.log(log.ErrorLevel, msg)
 }
 
 func (logger *Logger) Verbose(msg string) {
-	logger.logf(VerboseLevel, msg)
+	logger.log(VerboseLevel, msg)
 }
 
 func (logger *Logger) Debugf(format string, args ...interface{}) {
@@ -56,18 +56,22 @@ func (logger *Logger) Verbosef(format string, args ...interface{}) {
 }
 
 func (logger *Logger) logf(level log.Level, format string, args ...interface{}) {
+	logger.log(level, fmt.Sprintf(format, args...))
+}
+
+func (logger *Logger) log(level log.Level, message string) {
 	var nameString string
 
 	if len(logger.name) > 0 {
 		nameString = logger.style.Render(fmt.Sprintf(logger.nameFormat, logger.name))
 	}
 
-	coloredString := logger.style.Render(fmt.Sprintf(format, args...))
+	coloredString := logger.style.Render(message)
 
 	if logger.parent != nil {
-		logger.parent.logf(level, nameString+coloredString)
+		logger.parent.log(level, nameString+coloredString)
 	} else {
-		log.Logf(level, nameString+coloredString)
+		log.Log(level, nameString+coloredString)
 	}
 
 }
