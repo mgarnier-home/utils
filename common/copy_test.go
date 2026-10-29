@@ -107,3 +107,34 @@ func TestParallelCopyFileShortSource(t *testing.T) {
 		t.Fatal("la copie ne se termine pas sur une source tronquée")
 	}
 }
+
+func TestCopyWithProgress(t *testing.T) {
+	data := bytes.Repeat([]byte("x"), 100_000)
+	var dst bytes.Buffer
+	var calls int
+	var lastTotal int64
+
+	n, err := CopyWithProgress(&dst, bytes.NewReader(data), func(_ int, total int64) {
+		calls++
+		lastTotal = total
+	})
+	if err != nil || n != int64(len(data)) || !bytes.Equal(dst.Bytes(), data) {
+		t.Fatalf("copie : %d octets, %v", n, err)
+	}
+	if calls < 2 || lastTotal != int64(len(data)) {
+		t.Errorf("progression : %d appels, total final %d", calls, lastTotal)
+	}
+}
+
+type errWriter struct{}
+
+func (errWriter) Write([]byte) (int, error) { return 0, errWrite }
+
+// autosaver compte sur cette erreur pour ne pas annoncer comme réussie une archive tronquée.
+func TestCopyWithProgressReturnsWriteError(t *testing.T) {
+	for name, progress := range map[string]func(int, int64){"avec progression": func(int, int64) {}, "sans progression": nil} {
+		if _, err := CopyWithProgress(errWriter{}, bytes.NewReader([]byte("data")), progress); !errors.Is(err, errWrite) {
+			t.Errorf("%s : erreur d'écriture attendue, obtenu %v", name, err)
+		}
+	}
+}
