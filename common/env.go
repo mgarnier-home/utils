@@ -4,11 +4,15 @@ import (
 	"fmt"
 	"os"
 	"path"
+	"path/filepath"
 	"strconv"
 	"strings"
 
 	"github.com/joho/godotenv"
 )
+
+// secretsDir est le dossier des secrets Docker ; variable pour pouvoir le remplacer dans les tests.
+var secretsDir = "/run/secrets"
 
 func InitEnvFromFile() {
 	envFilePath := GetEnv("ENV_FILE_PATH", "./.env")
@@ -27,20 +31,23 @@ func InitEnvFromFile() {
 	godotenv.Overload(envFilePath)
 }
 
-func GetEnv[T bool | string | int](key string, defaultValue T) T {
-	value := os.Getenv(key)
-
-	if value == "" {
-		if _, err := os.Stat("/run/secrets/" + strings.ToLower(key)); err == nil {
-			fileContent, err := os.ReadFile("/run/secrets/" + strings.ToLower(key))
-
-			if err != nil {
-				value = ""
-			} else {
-				value = string(fileContent)
-			}
-		}
+// lookupEnv lit la variable d'environnement, sinon le secret Docker du même nom en minuscules.
+func lookupEnv(key string) string {
+	if value := os.Getenv(key); value != "" {
+		return value
 	}
+
+	content, err := os.ReadFile(filepath.Join(secretsDir, strings.ToLower(key)))
+	if err != nil {
+		return ""
+	}
+
+	// Les fichiers de secrets se terminent en général par un retour à la ligne.
+	return strings.TrimRight(string(content), "\r\n")
+}
+
+func GetEnv[T bool | string | int](key string, defaultValue T) T {
+	value := lookupEnv(key)
 
 	if value == "" {
 		return defaultValue
@@ -62,19 +69,7 @@ func GetEnv[T bool | string | int](key string, defaultValue T) T {
 }
 
 func GetEnvValue[T bool | string | int | []string](key string, defaultValue T, required bool) (error, T) {
-	value := os.Getenv(key)
-
-	if value == "" {
-		if _, err := os.Stat("/run/secrets/" + strings.ToLower(key)); err == nil {
-			fileContent, err := os.ReadFile("/run/secrets/" + strings.ToLower(key))
-
-			if err != nil {
-				value = ""
-			} else {
-				value = string(fileContent)
-			}
-		}
-	}
+	value := lookupEnv(key)
 
 	if value == "" {
 		if required {
