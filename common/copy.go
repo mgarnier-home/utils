@@ -27,18 +27,20 @@ func copyChunk[srcType ReadWriterAt, dstType ReadWriterAt](srcFile srcType, dstF
 		}
 
 		n, err := srcFile.ReadAt(buffer[:readSize], offset)
-		if err != nil && err != io.EOF {
+		// Moins d'octets que demandé : la source est plus courte que prévu, sans ce retour la boucle ne finirait jamais.
+		if n < readSize {
+			if err == nil || err == io.EOF {
+				err = io.ErrUnexpectedEOF
+			}
 			return err
 		}
 
-		if n > 0 {
-			_, err = dstFile.WriteAt(buffer[:n], offset)
-			if err != nil {
-				return err
-			}
-			offset += int64(n)
-			remaining -= n
+		_, err = dstFile.WriteAt(buffer[:n], offset)
+		if err != nil {
+			return err
 		}
+		offset += int64(n)
+		remaining -= n
 
 		if progressFunc != nil {
 			progressFunc(n)

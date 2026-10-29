@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 )
 
 // failingFile échoue sur chaque écriture, comme une connexion SFTP coupée ou un disque plein.
@@ -15,6 +16,20 @@ type failingFile struct {
 var errWrite = errors.New("write failed")
 
 func (f failingFile) WriteAt([]byte, int64) (int, error) { return 0, errWrite }
+
+// shortFile annonce une taille plus grande que son contenu, comme un fichier tronqué pendant la copie.
+type shortFile struct {
+	*os.File
+}
+
+type bigInfo struct{ os.FileInfo }
+
+func (bigInfo) Size() int64 { return 1 << 20 }
+
+func (f shortFile) Stat() (os.FileInfo, error) {
+	info, err := f.File.Stat()
+	return bigInfo{info}, err
+}
 
 func writeSource(t *testing.T, size int) (string, []byte) {
 	t.Helper()
@@ -29,7 +44,8 @@ func writeSource(t *testing.T, size int) (string, []byte) {
 	return path, data
 }
 
-func openFile(s string) (ReadWriterAt, error) { return os.Open(s) }
+func openFile(s string) (ReadWriterAt, error)   { return os.Open(s) }
+func createFile(s string) (ReadWriterAt, error) { return os.Create(s) }
 
 func TestParallelCopyFileWriteError(t *testing.T) {
 	src, _ := writeSource(t, 100_000)
@@ -41,5 +57,27 @@ func TestParallelCopyFileWriteError(t *testing.T) {
 	}, nil)
 	if !errors.Is(err, errWrite) {
 		t.Fatalf("erreur d'écriture attendue, obtenu %v", err)
+	}
+}
+
+func TestParallelCopyFileShortSource(t *testing.T) {
+	src, _ := writeSource(t, 1000)
+	dst := filepath.Join(t.TempDir(), "dst")
+
+	done := make(chan error, 1)
+	go func() {
+		done <- ParallelCopyFile(src, dst, func(s string) (ReadWriterAt, error) {
+			f, err := os.Open(s)
+			return shortFile{f}, err
+		}, createFile, nil)
+	}()
+
+	select {
+	case err := <-done:
+		if err == nil {
+			t.Fatal("erreur attendue pour une source plus courte que sa taille annoncée")
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("la copie ne se termine pas sur une source tronquée")
 	}
 }
