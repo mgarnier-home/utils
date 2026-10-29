@@ -63,7 +63,12 @@ func GetConfig[ConfigType any](cfg *ConfigType) []error {
 				continue
 			}
 		case reflect.Slice:
-			err, value = common.GetEnvValue(key, strings.Split(defaultValue, ","), required)
+			// strings.Split("") renvoie [""] : sans default-value, la liste par défaut doit être vide.
+			defaultSlice := []string{}
+			if defaultValue != "" {
+				defaultSlice = strings.Split(defaultValue, ",")
+			}
+			err, value = common.GetEnvValue(key, defaultSlice, required)
 			if err != nil {
 				configErrors = append(configErrors, err)
 				continue

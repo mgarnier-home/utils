@@ -53,3 +53,18 @@ func TestGetConfigMissingRequired(t *testing.T) {
 		}
 	}
 }
+
+func TestGetConfigSliceWithoutDefaultIsEmpty(t *testing.T) {
+	type sliceConfig struct {
+		Labels []string `key:"TEST_CFG_LABELS"`
+	}
+	t.Setenv("ENV_FILE_PATH", t.TempDir()+"/absent.env")
+
+	cfg := &sliceConfig{}
+	if errs := GetConfig(cfg); len(errs) > 0 {
+		t.Fatalf("erreurs inattendues : %v", errs)
+	}
+	if len(cfg.Labels) != 0 {
+		t.Errorf("liste vide attendue, obtenu %q", cfg.Labels)
+	}
+}
