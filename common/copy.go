@@ -5,7 +5,8 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"sync"
+
+	"golang.org/x/sync/errgroup"
 )
 
 type ReadWriterAt interface {
@@ -15,9 +16,7 @@ type ReadWriterAt interface {
 	Stat() (os.FileInfo, error)
 }
 
-func copyChunk[srcType ReadWriterAt, dstType ReadWriterAt](srcFile srcType, dstFile dstType, offset int64, size int, wg *sync.WaitGroup, progressFunc func(int)) {
-	defer wg.Done()
-
+func copyChunk[srcType ReadWriterAt, dstType ReadWriterAt](srcFile srcType, dstFile dstType, offset int64, size int, progressFunc func(int)) error {
 	const bufferSize = 32 * 1024 // 32 KB buffer size
 	buffer := make([]byte, bufferSize)
 
@@ -29,13 +28,13 @@ func copyChunk[srcType ReadWriterAt, dstType ReadWriterAt](srcFile srcType, dstF
 
 		n, err := srcFile.ReadAt(buffer[:readSize], offset)
 		if err != nil && err != io.EOF {
-			panic(err)
+			return err
 		}
 
 		if n > 0 {
 			_, err = dstFile.WriteAt(buffer[:n], offset)
 			if err != nil {
-				panic(err)
+				return err
 			}
 			offset += int64(n)
 			remaining -= n
@@ -45,24 +44,26 @@ func copyChunk[srcType ReadWriterAt, dstType ReadWriterAt](srcFile srcType, dstF
 			progressFunc(n)
 		}
 	}
+
+	return nil
 }
 
-func copyFile[srcType ReadWriterAt, dstType ReadWriterAt](localFile srcType, remoteFile dstType, fileSize int64, progressFunc func(int)) {
+func copyFile[srcType ReadWriterAt, dstType ReadWriterAt](localFile srcType, remoteFile dstType, fileSize int64, progressFunc func(int)) error {
 	numChunks := 16 // Number of parallel chunks
 	chunkSize := (fileSize + int64(numChunks) - 1) / int64(numChunks)
 
-	var wg sync.WaitGroup
+	// errgroup renvoie la première erreur des morceaux au lieu d'un panic qui tuerait le processus.
+	var g errgroup.Group
 	for i := 0; i < numChunks; i++ {
-		wg.Add(1)
 		offset := int64(i) * chunkSize
 		size := int(chunkSize)
 		if offset+int64(size) > fileSize {
 			size = int(fileSize - offset)
 		}
-		go copyChunk(localFile, remoteFile, offset, size, &wg, progressFunc)
+		g.Go(func() error { return copyChunk(localFile, remoteFile, offset, size, progressFunc) })
 	}
 
-	wg.Wait()
+	return g.Wait()
 }
 
 func ParallelCopyFile(
@@ -103,7 +104,14 @@ func ParallelCopyFile(
 		}
 	}
 
-	copyFile(srcHandle, dstHandle, fileInfo.Size(), fileProgress)
+	if err := copyFile(srcHandle, dstHandle, fileInfo.Size(), fileProgress); err != nil {
+		return fmt.Errorf("failed to copy %s to %s: %w", srcPath, dstPath, err)
+	}
+
+	// Close finalise l'écriture (vidage SFTP) : son erreur signale une copie incomplète.
+	if err := dstHandle.Close(); err != nil {
+		return fmt.Errorf("failed to close destination file: %s: %w", dstPath, err)
+	}
 
 	return nil
 }
