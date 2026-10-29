@@ -77,8 +77,6 @@ func GetRequest(url string) error {
 
 func WriteYamlResponse(w http.ResponseWriter, data interface{}) {
 	// w.Header().Set("Content-Type", "application/x-yaml")
-	w.WriteHeader(http.StatusOK)
-
 	bytes, err := yaml.Marshal(data)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
@@ -86,11 +84,11 @@ func WriteYamlResponse(w http.ResponseWriter, data interface{}) {
 		return
 	}
 
-	_, err = w.Write(bytes)
-	if err != nil {
-		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+	// Le statut part avec le premier octet : on ne l'envoie qu'une fois la réponse prête.
+	w.WriteHeader(http.StatusOK)
+
+	if _, err = w.Write(bytes); err != nil {
 		logger.Errorf("Error writing response: %v", err)
-		return
 	}
 }
 
@@ -98,10 +96,8 @@ func WriteTextResponse(w http.ResponseWriter, data string) {
 	w.Header().Set("Content-Type", "text/plain")
 	w.WriteHeader(http.StatusOK)
 
-	_, err := w.Write([]byte(data))
-	if err != nil {
-		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+	// Le statut est déjà envoyé : une erreur d'écriture ne peut plus que se journaliser.
+	if _, err := w.Write([]byte(data)); err != nil {
 		logger.Errorf("Error writing response: %v", err)
-		return
 	}
 }
