@@ -1,6 +1,7 @@
 package version
 
 import (
+	"encoding/json"
 	"net/http"
 	"regexp"
 	"strconv"
@@ -10,10 +11,17 @@ import (
 	"github.com/mgarnier-home/utils/buildinfo"
 )
 
+// Handler répond la version, le commit et la date de build en JSON. Il se monte aussi bien sur un
+// http.ServeMux que sur un routeur gorilla/mux.
+func Handler() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(buildinfo.Get())
+	}
+}
+
 func SetupVersionRoute(router *mux.Router) {
-	router.HandleFunc("/version", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte(buildinfo.Version))
-	})
+	router.Handle("/version", Handler())
 }
 
 var semverRegexp = regexp.MustCompile(`^v?(\d+)\.(\d+)\.(\d+)$`)

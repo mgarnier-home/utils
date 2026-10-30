@@ -1,6 +1,15 @@
 package version
 
-import "testing"
+import (
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+
+	"github.com/gorilla/mux"
+
+	"github.com/mgarnier-home/utils/buildinfo"
+)
 
 func TestParseSemver(t *testing.T) {
 	cases := map[string]bool{
@@ -39,5 +48,30 @@ func TestNewerThan(t *testing.T) {
 		if got := a.NewerThan(b); got != c.newer {
 			t.Errorf("%s.NewerThan(%s) = %v, attendu %v", c.a, c.b, got, c.newer)
 		}
+	}
+}
+
+func TestVersionRoute(t *testing.T) {
+	old := buildinfo.Version
+	buildinfo.Version = "1.4.0"
+	defer func() { buildinfo.Version = old }()
+
+	router := mux.NewRouter()
+	SetupVersionRoute(router)
+	rec := httptest.NewRecorder()
+	router.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/version", nil))
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("statut %d, attendu 200", rec.Code)
+	}
+	if ct := rec.Header().Get("Content-Type"); ct != "application/json" {
+		t.Fatalf("Content-Type %q, attendu application/json", ct)
+	}
+	var got buildinfo.Info
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatalf("JSON invalide %q : %v", rec.Body.String(), err)
+	}
+	if got != buildinfo.Get() || got.Version != "1.4.0" {
+		t.Fatalf("corps %+v, attendu %+v", got, buildinfo.Get())
 	}
 }

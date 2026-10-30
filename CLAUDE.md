@@ -7,7 +7,7 @@ Bibliothèque Go personnelle, module `github.com/mgarnier-home/utils`. Elle est 
 
 | Paquet      | Rôle                                                                    |
 | ----------- | ----------------------------------------------------------------------- |
-| `buildinfo` | version, commit et date injectés à la compilation (`-ldflags -X`)       |
+| `buildinfo` | version, commit et date injectés à la compilation (`-ldflags -X`), commit et date lus dans les infos VCS du binaire à défaut |
 | `colors`    | conversion HSL → hexadécimal, couleur stable à partir d'une chaîne      |
 | `common`    | petits utilitaires : variables d'environnement, copie, données aléatoires |
 | `config`    | `GetConfig` : remplit une structure depuis l'environnement (étiquettes `key`, `required`, `default-value`) |
@@ -18,7 +18,7 @@ Bibliothèque Go personnelle, module `github.com/mgarnier-home/utils`. Elle est 
 | `os`        | exécution de commandes système (sortie, flux), existence de fichier     |
 | `s3`        | client S3 (bucket seaweedfs)                                            |
 | `ssh`       | client SSH, SCP et SFTP                                                 |
-| `version`   | route `/version` et analyse de versions sémantiques                     |
+| `version`   | route `/version` (JSON : version, commit, date) et analyse de versions sémantiques |
 
 ## Publication
 
