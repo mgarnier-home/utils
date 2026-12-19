@@ -7,8 +7,6 @@ import (
 	"fmt"
 	"net/http"
 	"strings"
-	"time"
-	_ "time/tzdata"
 
 	"github.com/mgarnier-home/utils/common"
 )
@@ -31,7 +29,7 @@ func SendNotification(title, message, tags string) error {
 		return err
 	}
 
-	req.Header.Set("Title", notificationTitle(title, time.Now()))
+	req.Header.Set("Title", title)
 	req.Header.Set("Tags", tags)
 
 	client := &http.Client{
@@ -51,11 +49,4 @@ func SendNotification(title, message, tags string) error {
 		return fmt.Errorf("error while sending a NTFY notification, url: %s, status code: %d, ", ntfyUrl, resp.StatusCode)
 	}
 	return nil
-}
-
-// Base de fuseaux embarquée (time/tzdata) : le chargement ne peut pas échouer, même sur une image sans tzdata.
-var parisLocation, _ = time.LoadLocation("Europe/Paris")
-
-func notificationTitle(title string, at time.Time) string {
-	return fmt.Sprintf("%s - %s", title, at.In(parisLocation).Format("02/01/2006 15:04:05"))
 }
